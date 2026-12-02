@@ -4,7 +4,7 @@ quidam is a privacy-check website. One visit shows what a site can learn about y
 
 ## Requirements
 
-- Node >= 24 (`engines` in `package.json`). Tested on Node 24.22.1.
+- Node >= 24 (`engines` in `package.json`; `.nvmrc` pins 24 for nvm users: `nvm use`). Tested on Node 24.22.1.
 - Tested on Linux (Ubuntu).
 
 ## Setup
@@ -72,14 +72,19 @@ npm run pages      # rewrites public/fr/ and public/es/index.html from public/en
 npm run legal      # writes the legal pages from legal/owner.json (placeholders if it's missing)
 npm run preflight  # is everything ready to go online? add -- --production for the strict check
 npm run loadtest -- http://localhost:8080 --seconds 20 --concurrency 50
-npm run deploy     # puts the committed version on the server (see docs/Go_live.md)
+npm run deploy     # puts the committed version on the server (see the top of deploy/deploy.sh)
 ```
 
 Change page text in `public/js/i18n/*.js`, structure in `public/en/index.html`, then run `npm run pages`.
 
 ## Going online
 
-[docs/Go_live.md](docs/Go_live.md) covers everything, step by step: domain, server, DNS, HTTPS, legal pages, deployment, monitoring, costs and the legal rules for a private individual. The server kit is in `deploy/`.
+The server kit is in `deploy/`. Each file explains itself at the top:
+
+1. Create an Ubuntu 24.04 server with `deploy/cloud-init.yaml` (or run `deploy/bootstrap.sh` on hosts without cloud config).
+2. Point `DOMAIN` and `www.DOMAIN` at it with A and AAAA records, `v4.DOMAIN` with an A record only and `v6.DOMAIN` with an AAAA record only.
+3. Copy `legal/owner.example.json` to `legal/owner.json`, fill it in, and run `npm run legal`.
+4. Copy `deploy/config.example.sh` to `deploy/config.sh`, fill it in, and run `npm run deploy -- --first-run`. Later updates: `npm run deploy`.
 
 ## Privacy
 

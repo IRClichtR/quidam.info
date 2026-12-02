@@ -51,9 +51,9 @@ say "Checking that the server answers over SSH ($TARGET)"
 ssh -o BatchMode=yes -o ConnectTimeout=10 "$TARGET" true \
   || fail "cannot log in as $TARGET. Check SERVER in deploy/config.sh and that your SSH key is the one in cloud-init.yaml."
 # The service runs as quidam and reads the releases through their group, which deploy can only set
-# if it is in that group (servers set up before this check: docs/Go_live.md, step 13).
+# if it is in that group (servers set up before this check need it added once by hand).
 ssh -o BatchMode=yes "$TARGET" 'id -nG | tr " " "\n" | grep -qx quidam' \
-  || fail "$SSH_USER is not in the quidam group on the server, so quidam could not read the release. Fix it once as root: usermod -aG quidam $SSH_USER (docs/Go_live.md, step 13)."
+  || fail "$SSH_USER is not in the quidam group on the server, so quidam could not read the release. Fix it once as root: usermod -aG quidam $SSH_USER"
 
 # On the server: point `current` at a release folder and restart, in one atomic step
 # (a new link is made beside the old one, then renamed over it).
@@ -179,5 +179,5 @@ else
   echo
   echo "The server runs version $RELEASE, but https://$DOMAIN/healthz does not answer from here yet."
   echo "Right after a first run this is normal for a few minutes (DNS and certificates)."
-  echo "If it lasts, see the troubleshooting section of docs/Go_live.md."
+  echo "If it lasts, check the DNS records, then on the server: sudo journalctl -u caddy -n 50"
 fi

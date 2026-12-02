@@ -6,7 +6,7 @@ DOMAIN="example.org"
 
 # Other domains you own that should send visitors to DOMAIN (and their www), separated by
 # spaces, for example: EXTRA_DOMAINS="quidam.online quidam.tech". Leave "" if you have none.
-# Each needs A and AAAA records pointing at the server (docs/Go_live.md, step 6).
+# Each needs A and AAAA records pointing at the server, like DOMAIN itself.
 # After changing it, run: npm run deploy -- --first-run
 EXTRA_DOMAINS=""
 
