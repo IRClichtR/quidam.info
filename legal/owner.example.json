@@ -1,5 +1,5 @@
 {
-  "_read_me": "Copy this file to legal/owner.json (git-ignored: it never goes to GitHub) and fill in the 'you' part. Then run: npm run legal. Everything else is already filled in for the recommended setup. docs/Go_live.md, step 5, explains every field.",
+  "_read_me": "Copy this file to legal/owner.json (git-ignored: it never goes to GitHub) and fill in the 'you' part. Then run: npm run legal. Everything else is already filled in for the recommended setup.",
 
   "you": {
     "fullName": "Prénom NOM",

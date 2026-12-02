@@ -37,8 +37,12 @@ SSH_USER="${SSH_USER:-deploy}"
 SHIP_VCR_FONT="${SHIP_VCR_FONT:-0}"
 EXTRA_DOMAINS="${EXTRA_DOMAINS:-}"
 [ "$DOMAIN" != "example.org" ] || fail "DOMAIN in deploy/config.sh is still the example. Put your own domain."
+# A bare domain: lower case letters, digits, dots and dashes only. DOMAIN goes into the Caddyfile and
+# the service settings through sed, so anything else (a slash, an &, a space, a newline) is refused here.
+BARE_DOMAIN='^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+[[ "$DOMAIN" =~ $BARE_DOMAIN ]] || fail "DOMAIN in deploy/config.sh: \"$DOMAIN\" is not a bare domain (lower case, no https://, no slash, no www)."
 for d in $EXTRA_DOMAINS; do
-  [[ "$d" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || fail "EXTRA_DOMAINS in deploy/config.sh: \"$d\" is not a bare domain (lower case, no https://, no slash)."
+  [[ "$d" =~ $BARE_DOMAIN ]] || fail "EXTRA_DOMAINS in deploy/config.sh: \"$d\" is not a bare domain (lower case, no https://, no slash)."
   [ "$d" != "$DOMAIN" ] || fail "EXTRA_DOMAINS in deploy/config.sh lists $DOMAIN, which is already DOMAIN."
 done
 TARGET="$SSH_USER@$SERVER"
@@ -51,9 +55,9 @@ say "Checking that the server answers over SSH ($TARGET)"
 ssh -o BatchMode=yes -o ConnectTimeout=10 "$TARGET" true \
   || fail "cannot log in as $TARGET. Check SERVER in deploy/config.sh and that your SSH key is the one in cloud-init.yaml."
 # The service runs as quidam and reads the releases through their group, which deploy can only set
-# if it is in that group (servers set up before this check: docs/Go_live.md, step 13).
+# if it is in that group (servers set up before this check need it added once by hand).
 ssh -o BatchMode=yes "$TARGET" 'id -nG | tr " " "\n" | grep -qx quidam' \
-  || fail "$SSH_USER is not in the quidam group on the server, so quidam could not read the release. Fix it once as root: usermod -aG quidam $SSH_USER (docs/Go_live.md, step 13)."
+  || fail "$SSH_USER is not in the quidam group on the server, so quidam could not read the release. Fix it once as root: usermod -aG quidam $SSH_USER"
 
 # On the server: point `current` at a release folder and restart, in one atomic step
 # (a new link is made beside the old one, then renamed over it).
@@ -102,12 +106,16 @@ node scripts/preflight.js --production
 
 RELEASE="$(date -u +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
 say "Copying version $RELEASE to the server"
-EXCLUDES=(--exclude=/.git --exclude=/node_modules --exclude=/data --exclude=/tests --exclude=/test-results
-  --exclude=/playwright-report --exclude=/docs --exclude=/.superpowers --exclude=/deploy/config.sh
-  --exclude=/legal/owner.json --exclude='.env*' --exclude=.DS_Store)
+# Only what the server runs is sent: an allowlist, not the whole folder. The "uncommitted changes" check
+# above cannot see git-ignored files (legal/out/, legal/owner.json, local notes...), so copying ./ would
+# ship any of them that an exclude rule forgot. public/ is sent whole on purpose: it holds the
+# generated, git-ignored legal pages and .well-known/security.txt, which must go online.
+SHIP=(server public package.json package-lock.json LICENSE)
+for f in "${SHIP[@]}"; do [ -e "$f" ] || fail "$f is missing from the project folder."; done
+EXCLUDES=(--exclude='.env*' --exclude=.DS_Store)
 if [ "$SHIP_VCR_FONT" != 1 ]; then EXCLUDES+=(--exclude='/public/fonts/VCR*'); fi
 # Folders 2750 and files 640: readable by the quidam group only (the folder's setgid gives them that group).
-rsync -rlpt --delete --chmod=D2750,F640 "${EXCLUDES[@]}" ./ "$TARGET:$BASE/releases/$RELEASE/"
+rsync -rlpt --delete --chmod=D2750,F640 "${EXCLUDES[@]}" "${SHIP[@]}" "$TARGET:$BASE/releases/$RELEASE/"
 
 say "Installing the production dependencies on the server"
 remote "$BASE/releases/$RELEASE" <<'EOF'
@@ -179,5 +187,5 @@ else
   echo
   echo "The server runs version $RELEASE, but https://$DOMAIN/healthz does not answer from here yet."
   echo "Right after a first run this is normal for a few minutes (DNS and certificates)."
-  echo "If it lasts, see the troubleshooting section of docs/Go_live.md."
+  echo "If it lasts, check the DNS records, then on the server: sudo journalctl -u caddy -n 50"
 fi

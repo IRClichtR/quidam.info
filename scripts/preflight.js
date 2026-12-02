@@ -23,7 +23,7 @@ const exists = (rel) => stat(path.join(ROOT, rel)).then(() => true, () => false)
 const ownerRaw = await read('legal/owner.json');
 /** @type {any} */
 let owner = null;
-if (ownerRaw === null) prod('legal/owner.json is missing: copy legal/owner.example.json to legal/owner.json, fill in the "you" part, then run npm run legal (docs/Go_live.md, step 5).');
+if (ownerRaw === null) prod('legal/owner.json is missing: copy legal/owner.example.json to legal/owner.json, fill in the "you" part, then run npm run legal.');
 else {
   try {
     owner = JSON.parse(ownerRaw);
@@ -63,7 +63,7 @@ if (shipVcr) warnings.push('SHIP_VCR_FONT=1: only keep this if you have the font
 const pkg = JSON.parse(/** @type {string} */ (await read('package.json')));
 const licence = (await read('LICENSE')) ?? '';
 if (/GNU GENERAL PUBLIC LICENSE\s+Version 2/.test(licence) && pkg.license !== 'GPL-2.0-only' && pkg.license !== 'GPL-2.0-or-later') {
-  warnings.push(`package.json says "license": "${pkg.license}" but LICENSE is the GPL version 2: pick one and make both say it (docs/Go_live.md, step 0.2).`);
+  warnings.push(`package.json says "license": "${pkg.license}" but LICENSE is the GPL version 2: pick one and make both say it.`);
 }
 
 // 5. Nothing a visitor should never see is in public/.

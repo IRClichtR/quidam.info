@@ -6,9 +6,9 @@ Each item says where it comes from: **spec** (the "Later" column of `leakcheck_w
 
 Launch checks (translations review, menu names, licences, v2 facts) are in `docs/Review-before-launch-v1.md`, not here.
 
-## Hosting: done in v2, see docs/Go_live.md
+## Hosting: done in v2
 
-The items below are built (the deploy kit in `deploy/`, `TRUST_PROXY`, HSTS, legal page generator) and the guide walks through each one. What remains is doing it: buying the domain, creating the server, and the launch checklist (docs/Go_live.md, step 10).
+The items below are built (the deploy kit in `deploy/`, `TRUST_PROXY`, HSTS, legal page generator) (see "Going online" in README.md). What remains is doing it: buying the domain, creating the server, and the launch checklist in `docs/Review-before-launch-v1.md`.
 
 - **Host and domain.** A host that allows a Node process and open UDP for STUN (file-only hosts such as statichost.eu can't). European registrar with WHOIS privacy on (spec).
 - **HTTPS and HSTS.** TLS certificate, then turn on the `Strict-Transport-Security` header.

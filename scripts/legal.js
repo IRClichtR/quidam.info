@@ -9,7 +9,7 @@
 // developing; `npm run preflight -- --production` (run by deploy.sh) refuses to ship them.
 //
 // The texts describe what the code really does. If you change what the site collects or keeps,
-// change them here too. This is not legal advice; docs/Go_live.md, step 5, says what each part is for.
+// change them here too. This is not legal advice.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
